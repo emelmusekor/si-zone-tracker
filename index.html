@@ -69,6 +69,35 @@ body.mobile #pathWrap{max-height:40vh}
 #gBox button{padding:6px 12px}
 .calc{background:#eef3fb;border:1px solid #c5d3ea;border-radius:6px;padding:7px 9px;margin-top:8px}
 .calc input{padding:3px 5px}
+#stage{position:relative}
+#mtabs,#ov{display:none}
+html,body{overscroll-behavior:none}
+body.mobile{grid-template-rows:44vh auto minmax(0,1fr) auto;grid-template-rows:44dvh auto minmax(0,1fr) auto}
+body.mobile #ov{display:flex;flex-direction:column;gap:6px;position:absolute;right:8px;top:8px}
+body.mobile #ov button{width:46px;height:42px;padding:0;font-size:13px;background:rgba(255,255,255,.88);border-color:#888}
+body.mobile #ov button.on{background:#3478f6;color:#fff}
+body.mobile #mtabs{display:flex;background:#e4e4e4;border-top:1px solid #aaa;border-bottom:1px solid #aaa}
+body.mobile #mtabs button{flex:1;border:0;border-radius:0;background:none;padding:11px 0;font-size:14px}
+body.mobile #mtabs button.on{background:#3478f6;color:#fff;font-weight:600}
+body.mobile #insp .sec{display:none!important}
+body.mobile #insp[data-tab=main] .sec[data-tab=main],body.mobile #insp[data-tab=meas] .sec[data-tab=meas],body.mobile #insp[data-tab=tab] .sec[data-tab=tab],body.mobile #insp[data-tab=study] .sec[data-tab=study],body.mobile #insp[data-tab=set] .sec[data-tab=set]{display:block!important}
+body.mobile #tb{display:none}
+body.mobile #insp[data-tab=set] #tb{display:flex;flex-wrap:wrap;white-space:normal;overflow:visible;background:none;border:0;border-bottom:1px solid #cfcfcf;padding:10px;gap:10px}
+body.mobile #tb .grp{flex-wrap:wrap}
+body.mobile #bGuide,body.mobile #bStudy,body.mobile [data-view],body.mobile #zIn,body.mobile #zOut,body.mobile #zTxt,body.mobile #bMany{display:none}
+body.mobile input,body.mobile select,body.mobile button{font-size:16px}
+body.mobile input[type=range]{height:34px}
+body.mobile .tilt{margin:8px 0}
+body.mobile .tilt button{height:42px;padding:0}
+body.mobile #zaBig{font-size:24px}
+body.mobile .kv{font-size:12px}
+body.mobile #st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile .calc input{padding:8px 6px}
+body.mobile #measSec>.grp{flex-wrap:wrap;margin-bottom:8px}
+body.mobile .help{font-size:12.5px}
+body.mobile #insp{overflow-x:hidden}
+body.mobile #tb select,body.mobile #tb .grp{max-width:100%}
+body.mobile .mhide,body.mobile #zaKv,body.mobile .tilt~.help{display:none!important}
 </style>
 </head>
 <body>
@@ -92,7 +121,9 @@ body.mobile #pathWrap{max-height:40vh}
  <div class="grp"><span class="t">자동화</span><button id="bJson">현재 상태 JSON</button><button id="bBatch">컷 각 1° 배치표 CSV</button></div>
 </div>
 
-<div id="stage"><canvas id="cvD"></canvas><canvas id="cvS"></canvas></div>
+<div id="stage"><canvas id="cvD"></canvas><canvas id="cvS"></canvas>
+ <div id="ov"><button id="ovIn">＋</button><button id="ovOut">－</button><button id="ovV">지도</button><button id="ovMany">스폿</button><button id="ov0">0°</button></div></div>
+<div id="mtabs"><button data-tab="main">조작</button><button data-tab="meas">측정</button><button data-tab="tab">각도표</button><button data-tab="study">학습</button><button data-tab="set">설정</button></div>
 
 <div id="insp">
  <div class="sec">
@@ -134,7 +165,7 @@ body.mobile #pathWrap{max-height:40vh}
  <div class="sec" id="measSec" style="display:none">
   <h3>측정한 선</h3>
   <table id="meas" class="mono"></table>
-  <div class="help">긋는 법: ① 끌어서 긋기 ② 시작점 한 번, 끝점 한 번 누르기 ③ [선 긋기]를 안 켜도 Shift 누른 채 끌기(또는 오른쪽 버튼으로 끌기). 그은 뒤 끝점을 잡아 끌면 수정, × 로 한 줄만 삭제. 길이는 그린 만큼 그대로 잽니다. 양 끝이 스폿에 붙으면 두 스폿의 지수 차와 이론 면간거리도 같이 나옵니다. 선은 화면에 고정이라 틸트해도 그 자리에 남습니다.</div>
+  <div class="help">손가락으로 그을 때는 점이 손끝보다 조금 위에 찍힙니다(가려지지 않게). 긋는 법: ① 끌어서 긋기 ② 시작점 한 번, 끝점 한 번 누르기 ③ [선 긋기]를 안 켜도 Shift 누른 채 끌기(또는 오른쪽 버튼으로 끌기). 그은 뒤 끝점을 잡아 끌면 수정, × 로 한 줄만 삭제. 길이는 그린 만큼 그대로 잽니다. 양 끝이 스폿에 붙으면 두 스폿의 지수 차와 이론 면간거리도 같이 나옵니다. 선은 화면에 고정이라 틸트해도 그 자리에 남습니다.</div>
  </div>
  <div class="sec">
   <h3>가까운 존 엑시스 — 누르면 그 축으로 틸트</h3>
@@ -324,7 +355,14 @@ function studyNow(R,b,n0,exact){const eps=Math.asin(Math.min(1,Math.abs(dot(b,S.
  L.push(`지금 전압에서 밴드 폭(2θ<sub>B</sub>)은 {111} ${(th([1,1,1])*1000).toFixed(2)} mrad = ${toPX(th([1,1,1])).toFixed(0)} px, {220} ${(th([2,2,0])*1000).toFixed(2)} mrad, {400} ${(th([4,0,0])*1000).toFixed(2)} mrad 입니다. 화면의 띠 굵기가 이 값입니다.`);
  $("stNow").innerHTML=L.join("<br>")}
 function modeUI(){$("studySec").style.display=S.study?"":"none";$("guideSec").style.display=S.guide?"":"none";$("bStudy").classList.toggle("on",!!S.study);$("bGuide").classList.toggle("on",!!S.guide)}
-function setMobile(on){document.body.classList.toggle("mobile",on);$("bMob").classList.toggle("on",on);if(on&&S.view==="b"){S.view="d";document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("on",x.dataset.view==="d"))}draw()}
+function setView(v){S.view=v;document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("on",x.dataset.view===v));$("ovV").textContent=v==="s"?"패턴":"지도";draw()}
+function setTab(t){$("insp").dataset.tab=t;document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+ if((t==="meas")!==!!S.meas)$("bMeas").click();if(t==="study")S.study=true;S.guide=true;modeUI();$("insp").scrollTop=0;draw()}
+function setMobile(on){document.body.classList.toggle("mobile",on);$("bMob").classList.toggle("on",on);const secs=[...document.querySelectorAll("#insp>.sec")],mg=$("bMeas").closest(".grp");
+ [$("zIn"),document.querySelector("[data-view]")].forEach(x=>x.closest(".grp").classList.add("mhide"));
+ ["main","main","study","main","meas","tab","tab","set"].forEach((t,i)=>secs[i]&&(secs[i].dataset.tab=t));
+ if(on){$("insp").prepend($("tb"));$("measSec").prepend(mg);if(S.view==="b")S.view="d";setView(S.view);setTab($("insp").dataset.tab||"main")}
+ else{document.body.prepend($("tb"));$("tb").insertBefore(mg,$("bJson").closest(".grp"));if(S.meas)$("bMeas").click();modeUI();draw()}}
 // ---------- 자동화용 내보내기 ----------
 function stateObj(){const R=Rcur(),b=mtv(S.M,mtv(R,[0,0,1])),f=(v,n)=>+v.toFixed(n),sc=(x,y)=>({x_mrad:f(Math.atan(x)*1000,3),y_mrad:f(Math.atan(y)*1000,3),x_mm:f(x*S.cl,4),y_mm:f(y*S.cl,4),x_px:f(toPX(x),2),y_px:f(toPX(y),2)});
  return{input:{zero_direction:["zu","zv","zw"].map(i=>+$(i).value),wafer_normal:["yu","yv","yw"].map(i=>+$(i).value),cut_deg:S.cut,x_tilt_deg:S.ax,y_tilt_deg:S.ay,z_rot_deg:S.az,kV:S.kv,wavelength_pm:f(S.lam*100,5),camera_length_mm:S.cl,pixel_um:S.pix,screen_flip:[S.fh,S.fv]},
@@ -406,7 +444,8 @@ function status(t){$("st").textContent=t}
 for(const k of["ax","ay","az"]){$(k).onchange=e=>{S[k]=+e.target.value||0;sync()};$(k+"R").oninput=e=>{S[k]=+e.target.value;sync()}}
 $("cut").onchange=e=>{const v=+e.target.value||0;v===180?(S.cut=180,setup()&&sync()):setCut(v)};
 $("cutR").oninput=e=>{S.cut=+e.target.value;setup()&&sync()};
-document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.s.split(","),st=+$("step").value;if(k==="cut")setCut(S.cut+d*st);else{S[k]+=d*st;sync()}});
+document.querySelectorAll("[data-s]").forEach(b=>{const go=()=>{const[k,d]=b.dataset.s.split(","),st=+$("step").value;if(k==="cut")setCut(S.cut+d*st);else{S[k]+=d*st;sync()}};let t1,t2;const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+ b.style.touchAction="none";b.onpointerdown=e=>{e.preventDefault();stop();go();t1=setTimeout(()=>t2=setInterval(go,90),400)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop});
 $("reset").onclick=()=>{S.ax=S.ay=S.az=0;sync()};
 $("wafer").onchange=e=>{if(e.target.value==="c")return;const[a,b]=e.target.value.split("|").map(t=>t.split(","));["zu","zv","zw"].forEach((i,j)=>$(i).value=a[j]);["yu","yv","yw"].forEach((i,j)=>$(i).value=b[j]);$("fc").checked=e.target.value.split("|")[2]==="-1";S.cut=S.ax=S.ay=S.az=0;setup()&&sync()};
 ["zu","zv","zw","yu","yv","yw"].forEach(i=>$(i).addEventListener("change",()=>{$("wafer").value="c";setup()&&sync()}));
@@ -420,7 +459,7 @@ $("bCsv").onclick=()=>{const t=["angle_deg,zone_axis,center_bands"].concat(pathR
 let drag=null;
 // ---------- 측정 (선 긋기) ----------
 let lines=[],mline=null;
-function mpt(e,r){let px=e.clientX-r.left,py=e.clientY-r.top,h=null;
+function mpt(e,r){let px=e.clientX-r.left,py=e.clientY-r.top-(e.pointerType==="touch"?48:0),h=null;
  if($("snap").checked&&S.spots){let b=null,bd=14;for(const sp of S.spots){const d=Math.hypot(sp.px-px,sp.py-py);if(d<bd){bd=d;b=sp}}if(b){px=b.px;py=b.py;h=b.h}}
  return{x:(px-S.geo.cx)/S.geo.s,y:-(py-S.geo.cy)/S.geo.s,h}}
 function mInfo(l){const dl=Math.hypot(l.x2-l.x1,l.y2-l.y1),g=dl/S.lam,o={dl,g10:g*10,d:g>0?1/g:Infinity,mrad:Math.atan(dl)*1000,ang:((Math.atan2(l.y2-l.y1,l.x2-l.x1)/D)%180+180)%180};
@@ -446,6 +485,9 @@ cvS.onclick=e=>{if(!S.guide)return;const r=cvS.getBoundingClientRect(),b=nearPt(
 $("bGuide").onclick=()=>{S.guide=!S.guide;if(!S.guide)guideReset();modeUI();draw()};
 $("bStudy").onclick=()=>{S.study=!S.study;modeUI();draw()};
 $("bMob").onclick=()=>setMobile(!document.body.classList.contains("mobile"));
+document.querySelectorAll("#mtabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$("ovIn").onclick=()=>setFov(S.fov/1.3);$("ovOut").onclick=()=>setFov(S.fov*1.3);$("ovV").onclick=()=>setView(S.view==="s"?"d":"s");
+$("ovMany").onclick=()=>{$("bMany").click();$("ovMany").classList.toggle("on",!!S.many)};$("ov0").onclick=()=>{S.ax=S.ay=S.az=0;sync()};
 $("stSel").innerHTML=TOPICS.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("");$("stSel").onchange=()=>$("stTxt").innerHTML=TOPICS[$("stSel").value][1];$("stSel").onchange();
 $("bJson").onclick=()=>save(`Si_state_cut${S.cut}_X${S.ax}_Y${S.ay}.json`,JSON.stringify(stateObj(),null,1),"application/json");
 $("bBatch").onclick=()=>save("Si_cut_0-180_batch.csv","﻿"+batch(1).map(r=>r.join(",")).join("\n"),"text/csv");
@@ -503,7 +545,8 @@ setup()&&sync();
  if(q.has("study")){S.study=true;if(q.get("study"))$("stSel").value=q.get("study"),$("stSel").onchange()}
  if(q.has("guide")){S.guide=true;const u=parseUvw(q.get("guide").replace(/,/g," "));if(u){S.gU=u;S.gPol="manual";$("gPol").value="manual";$("gUvw").value=u.join(" ")}}
  if(q.has("noguide"))S.guide=false;
- modeUI();if(innerWidth<900||q.has("mobile"))setMobile(true);
+ modeUI();if(innerWidth<900||q.has("mobile")){setMobile(true);status("패턴 끌기 = 틸트 · 두 손가락 = 확대 · 축을 누르면 목표")}
+ if(q.has("tab"))setTab(q.get("tab"));
  draw();if(q.has("go"))guideGo();
  if(q.has("dump")){const r=batch(1),pre=document.createElement("pre");pre.id="dump";pre.textContent=JSON.stringify([r[1],r[31],r[46],stateObj().zones[0]]);document.body.appendChild(pre)}
  draw()}
