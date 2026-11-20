@@ -149,7 +149,7 @@ body.mobile .ladder button{padding:6px 8px;font-size:14px}
 </head>
 <body>
 <div id="tb">
- <div class="grp"><span class="t">모드</span><button id="bGuide">가이드</button><button id="bStudy">학습</button><button id="bAi">AI</button><button id="bMob">모바일</button></div>
+ <div class="grp"><span class="t">모드</span><button id="bGuide">가이드</button><button id="bStudy">학습</button><button id="bMob">모바일</button></div>
  <div class="grp"><span class="t">웨이퍼</span><select id="wafer">
   <option value="1,1,0|0,0,1">(001) 웨이퍼 · 컷 0° = [110] 입사</option>
   <option value="1,0,0|0,0,1">(001) 웨이퍼 · 컷 0° = [100] 입사</option>
@@ -170,7 +170,7 @@ body.mobile .ladder button{padding:6px 8px;font-size:14px}
 
 <div id="stage"><canvas id="cvD"></canvas><canvas id="cvS"></canvas>
  <div id="ov"><button id="ovIn">＋</button><button id="ovOut">－</button><button id="ovV">지도</button><button id="ovMany">스폿</button><button id="ov0">0°</button></div></div>
-<div id="mtabs"><button data-tab="main">조작</button><button data-tab="meas">측정</button><button data-tab="tab">각도표</button><button data-tab="job">기록</button><button data-tab="ai">학습·AI</button><button data-tab="set">설정</button></div>
+<div id="mtabs"><button data-tab="main">조작</button><button data-tab="meas">측정</button><button data-tab="tab">각도표</button><button data-tab="job">기록</button><button data-tab="ai">학습</button><button data-tab="set">설정</button></div>
 
 <div id="insp">
  <div class="sec" id="planSec">
@@ -249,14 +249,6 @@ body.mobile .ladder button{padding:6px 8px;font-size:14px}
    <div><label>검출기 픽셀 수</label><input id="npx" type="number" value="4096" step="1"></div>
   </div>
   <div class="help">Si (Fd3̄m, a = 5.4309 Å). 금지 반사(200, 222 등)는 그리지 않음. 밴드 위치·폭은 기하 계산, 밝기는 운동학적 근사.</div>
- </div>
- <div class="sec" id="aiSec" style="display:none">
-  <h3>AI 조수</h3>
-  <div id="aiLog"></div>
-  <div class="grp" style="margin-top:6px;align-items:flex-end"><textarea id="aiIn" rows="2" placeholder="예: 지금 어느 축 근처야? / [103]으로 이동해줘 / 컷 30도에서 맞출 축 추천해줘" style="flex:1"></textarea></div>
-  <div class="grp" style="margin-top:6px;flex-wrap:wrap"><button id="aiApp" class="on">Claude 앱에서 묻기 (구독 사용량)</button><button id="aiSend">여기서 답 받기 (API 키, 유료)</button></div>
-  <div class="grp" style="margin-top:6px"><span class="t">API 키</span><input id="aiKey" type="password" placeholder="sk-ant-..." autocomplete="off" style="flex:1;min-width:0"><button id="aiClear">대화 지우기</button></div>
-  <div class="help"><b>Claude 앱에서 묻기</b>: 지금 상태와 질문을 Claude 앱의 새 대화로 넘깁니다(같은 내용이 복사도 됩니다). 쓰시는 Claude 구독 사용량 안에서 처리되고 추가 요금이 없습니다. 답을 보고 조작은 직접 합니다.<br><b>여기서 답 받기</b>: 이 화면 안에서 답하고 시뮬레이터도 대신 움직여 주지만, Anthropic API 키가 필요하고 구독과 별도로 요금이 나옵니다. 키를 넣지 않으면 요금은 생기지 않습니다. 키는 이 기기의 브라우저에만 저장됩니다.<br>두 방식 모두 질문 내용과 시뮬레이터의 각도·축 정보가 Anthropic 서버로 전송됩니다. 카메라 길이, 픽셀, 1°당 px 같은 장비 값은 보내지 않습니다. 회사 대외비 내용은 적지 마세요. 쓴 만큼 API 요금이 나옵니다.</div>
  </div>
  <div class="sec" id="jobSec">
   <h3>작업 기록 (이 기기에만 저장)</h3>
@@ -440,14 +432,14 @@ function studyNow(R,b,n0,exact){const eps=Math.asin(Math.min(1,Math.abs(dot(b,S.
  L.push(`빔과 웨이퍼 표면 사이 각은 <b>${eps.toFixed(2)}°</b> 입니다. ${eps<0.02?"표면과 나란한 막(게이트 산화막 등)이 정확히 옆에서 보이는 조건입니다.":`표면과 나란한 막은 50 nm 두께 라멜라에서 경계가 약 <b>${(50*Math.tan(eps*D)).toFixed(2)} nm</b> 번져 보입니다.`}`);
  L.push(`지금 전압에서 밴드 폭(2θ<sub>B</sub>)은 {111} ${(th([1,1,1])*1000).toFixed(2)} mrad = ${toPX(th([1,1,1])).toFixed(0)} px, {220} ${(th([2,2,0])*1000).toFixed(2)} mrad, {400} ${(th([4,0,0])*1000).toFixed(2)} mrad 입니다. 화면의 띠 굵기가 이 값입니다.`);
  $("stNow").innerHTML=L.join("<br>")}
-function modeUI(){$("studySec").style.display=S.study?"":"none";$("guideSec").style.display=S.guide?"":"none";$("bStudy").classList.toggle("on",!!S.study);$("bGuide").classList.toggle("on",!!S.guide);$("aiSec").style.display=S.ai?"":"none";$("bAi").classList.toggle("on",!!S.ai)}
+function modeUI(){$("studySec").style.display=S.study?"":"none";$("guideSec").style.display=S.guide?"":"none";$("bStudy").classList.toggle("on",!!S.study);$("bGuide").classList.toggle("on",!!S.guide)}
 function setView(v){S.view=v;document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("on",x.dataset.view===v));$("ovV").textContent=v==="s"?"패턴":"지도";draw()}
 function setTab(t){if(t==="study")t="ai";$("insp").dataset.tab=t;document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
  if((t==="meas")!==!!S.meas)$("bMeas").click();if(t==="study")t="ai";if(t==="ai"){S.ai=true;S.study=true}S.guide=true;modeUI();$("insp").scrollTop=0;draw()}
 function setMobile(on){document.body.classList.toggle("mobile",on);$("bMob").classList.toggle("on",on);const secs=[...document.querySelectorAll("#insp>.sec:not(#planSec)")],mg=$("bMeas").closest(".grp");
  [$("zIn"),document.querySelector("[data-view]")].forEach(x=>x.closest(".grp").classList.add("mhide"));
  $("planSec").dataset.tab="main";
- ["main","main","ai","main","meas","tab","tab","set","ai","job"].forEach((t,i)=>secs[i]&&(secs[i].dataset.tab=t));
+ ["main","main","ai","main","meas","tab","tab","set","job"].forEach((t,i)=>secs[i]&&(secs[i].dataset.tab=t));
  if(on){$("insp").prepend($("tb"));$("measSec").prepend(mg);if(S.view==="b")S.view="d";setView(S.view);setTab($("insp").dataset.tab||"main")}
  else{document.body.prepend($("tb"));$("tb").insertBefore(mg,$("bJson").closest(".grp"));if(S.meas)$("bMeas").click();modeUI();draw()}}
 // ---------- 자동화용 내보내기 ----------
@@ -678,83 +670,6 @@ let wake=null;
 $("bWake").onclick=async()=>{try{if(wake){await wake.release();wake=null}else if("wakeLock"in navigator)wake=await navigator.wakeLock.request("screen");else status("이 브라우저는 화면 켜둠을 지원하지 않습니다")}catch(e){wake=null;status("화면 켜둠을 켜지 못했습니다")}$("bWake").classList.toggle("on",!!wake)};
 document.addEventListener("visibilitychange",async()=>{if(wake&&document.visibilityState==="visible"){try{wake=await navigator.wakeLock.request("screen")}catch(e){}}});
 jobRender();
-// ---------- AI 조수 (Anthropic API, 키는 사용자가 넣음) ----------
-const AI_MODEL="claude-opus-5-5";
-const AI_SYSTEM=`You are the assistant built into a silicon Kikuchi-pattern / zone-axis simulator. The user is a TEM operator (Thermo Fisher Metrios AX, Velox / TIA software) who aligns FIB lamellae of DRAM, logic and MRAM wafers to silicon zone axes by following Kikuchi bands. They want both to get the alignment done and to understand why each step works.
-
-What the simulator does: pure geometric crystallography for Si (diamond cubic, a = 5.4309 Å). Inputs are the cut angle (rotation of the lamella cut direction about the wafer normal, 0 to 180°), alpha (tilt about the screen's horizontal axis), beta (tilt about the screen's vertical axis, which is the wafer normal at zero tilt) and an in-plane rotation. It reports the beam direction, the nearest zone axes, the tilt that brings each zone axis onto the beam, and which bands cross the centre.
-
-How to work:
-- Call get_state before saying anything about the current situation, and quote numbers from tool results instead of computing them from memory. Use zone_table when asked which angles give which axes.
-- The user's routine on the Metrios: tilt alpha first so the band carrying the target axis passes through the centre, then step along that band from axis to axis with beta. When asked for the beta between two axes, read zone_table with kind 'beta' and subtract.
-- When the user asks to move somewhere, do it with set_angles or go_to_zone, then say what changed.
-- Zone-axis labels depend on which crystal axis the user calls the wafer normal (get_state shows it). [210] under one convention is [102] under another: same direction family, different naming. Always use the labels the simulator reports.
-- Explain the reason behind a step in a sentence or two when it helps: bands move with the crystal while spots stay put, a film is measured correctly only edge-on (blur is about thickness × tan of the tilt error), band width is twice the Bragg angle.
-- Be straight about limits: band and spot brightness are kinematic approximations, 200 and 222 type reflections are left out although real patterns often show them through double diffraction, and the simulator cannot know the real holder's sign convention.
-- Never ask for company-confidential values such as calibration constants. Device structure answers should stay at textbook level.
-
-Answer in the user's language (Korean unless they write otherwise), in plain short sentences, without headings unless the answer really needs a list.`;
-const AI_NUM={type:["number","null"]};
-const AI_TOOLS=[
- {name:"get_state",description:"Read the simulator's current state: wafer convention, cut angle, alpha and beta tilt, beam direction, whether the beam is exactly on a zone axis, the nearest zone axes with their distance and the alpha/beta that reaches each, the guide target, and band widths. Call this before answering questions about where the beam is or what to do next.",strict:true,input_schema:{type:"object",properties:{},required:[],additionalProperties:false}},
- {name:"set_angles",description:"Set the cut angle and/or the alpha and beta tilts in degrees. Pass null for any value that should stay as it is. Returns the new state.",strict:true,input_schema:{type:"object",properties:{cut_deg:{...AI_NUM,description:"Cut angle 0 to 180, or null to keep"},alpha_deg:{...AI_NUM,description:"Alpha tilt in degrees, or null to keep"},beta_deg:{...AI_NUM,description:"Beta tilt in degrees, or null to keep"}},required:["cut_deg","alpha_deg","beta_deg"],additionalProperties:false}},
- {name:"go_to_zone",description:"Tilt (alpha and beta) so the beam is exactly along zone axis [u v w], keeping the current cut angle. Use the simulator's current index convention. Returns the new state.",strict:true,input_schema:{type:"object",properties:{u:{type:"integer"},v:{type:"integer"},w:{type:"integer"}},required:["u","v","w"],additionalProperties:false}},
- {name:"zone_table",description:"List the zone axes that are reached exactly while changing one angle alone: kind 'cut' varies the cut angle at zero tilt, 'alpha' and 'beta' vary that tilt at the current cut angle. Each row has the angle, the zone axis and the bands crossing the centre there.",strict:true,input_schema:{type:"object",properties:{kind:{type:"string",enum:["cut","alpha","beta"]}},required:["kind"],additionalProperties:false}}];
-function aiState(){const R=Rcur(),b=mtv(S.M,mtv(R,[0,0,1])),f=(v,n)=>+v.toFixed(n),bw=h=>f(S.lam*Math.hypot(...h)/A_SI*1000,2);
- return{wafer_normal:["yu","yv","yw"].map(i=>+$(i).value),direction_at_cut_0:["zu","zv","zw"].map(i=>+$(i).value),cut_deg:S.cut,alpha_deg:S.ax,beta_deg:S.ay,in_plane_rotation_deg:S.az,accelerating_voltage_kV:S.kv,
-  beam_direction:b.map(v=>f(v,5)),on_zone_axis:S.exact?S.near0.u:null,
-  nearest_zone_axes:nearRows.map(z=>{const t=tiltFor(z.l0);return{uvw:z.u,angle_from_beam_deg:f(z.t,3),alpha_deg_to_reach:f(t.ax,3),beta_deg_to_reach:f(t.ay,3),bands_through_centre_there:zoneBands(z.u)}}),
-  guide_target:G?{uvw:G.t.u,alpha_deg:f(G.tl.ax,3),beta_deg:f(G.tl.ay,3)}:null,band_width_mrad:{"111":bw([1,1,1]),"220":bw([2,2,0]),"400":bw([4,0,0])}}}
-function aiTool(name,inp){const num=v=>typeof v==="number"&&isFinite(v);
- if(name==="get_state")return aiState();
- if(name==="set_angles"){for(const k of["cut_deg","alpha_deg","beta_deg"])if(inp[k]!=null&&!num(inp[k]))throw new Error(k+" must be a number or null");
-  if(inp.cut_deg!=null)S.cut=inp.cut_deg===180?180:((inp.cut_deg%180)+180)%180;if(inp.alpha_deg!=null)S.ax=inp.alpha_deg;if(inp.beta_deg!=null)S.ay=inp.beta_deg;if(!setup())throw new Error("simulator rejected the values");sync();return aiState()}
- if(name==="go_to_zone"){if(![inp.u,inp.v,inp.w].every(Number.isInteger)||!(inp.u||inp.v||inp.w))throw new Error("u, v, w must be integers, not all zero");
-  let l0=nrm(mv(S.M,[inp.u,inp.v,inp.w]));if(dot(l0,mtv(Rcur(),[0,0,1]))<0)l0=l0.map(x=>-x);const t=tiltFor(l0);S.gPrev=[S.ax,S.ay];S.ax=t.ax;S.ay=t.ay;sync();return aiState()}
- if(name==="zone_table"){const m={cut:"c",alpha:"x",beta:"y"}[inp.kind];if(!m)throw new Error("kind must be cut, alpha or beta");const keep=S.path;S.path=m;buildPath();const rows=pathRows.map(r=>({angle_deg:+r.a.toFixed(2),uvw:r.u,bands_through_centre:r.b}));S.path=keep;S.bKey=null;buildPath();draw();return{kind:inp.kind,rows}}
- throw new Error("unknown tool "+name)}
-let AnthropicSDK=null,aiClient=null,aiKeyUsed="",aiMsgs=[],aiBusy=false;
-function aiAdd(kind,text){const d=document.createElement("div");d.className=kind==="T"?"aiT":"aiM "+(kind==="U"?"aiU":"aiA");d.textContent=text;$("aiLog").appendChild(d);$("aiLog").scrollTop=1e9;return d}
-async function aiGetClient(){const key=$("aiKey").value.trim();if(!key)throw new Error("NOKEY");
- if(!AnthropicSDK){try{AnthropicSDK=(await import("https://esm.sh/@anthropic-ai/sdk")).default}catch(e){throw new Error("NOSDK")}}
- if(!aiClient||aiKeyUsed!==key){aiClient=new AnthropicSDK({apiKey:key,dangerouslyAllowBrowser:true});aiKeyUsed=key;try{localStorage.setItem("siTrackerKey",key)}catch(e){}}
- return aiClient}
-async function aiSend(){if(aiBusy)return;const text=$("aiIn").value.trim();if(!text)return;aiBusy=true;$("aiSend").disabled=true;const mark=aiMsgs.length;
- aiAdd("U",text);$("aiIn").value="";aiMsgs.push({role:"user",content:text});const wait=aiAdd("T","생각하는 중…");
- try{const client=await aiGetClient();
-  for(let turn=0;turn<10;turn++){
-   const res=await client.beta.messages.create({model:AI_MODEL,max_tokens:16000,system:AI_SYSTEM,tools:AI_TOOLS,messages:aiMsgs,output_config:{effort:"low"},betas:["server-side-fallback-2026-07-01"],fallbacks:"default"});
-   aiMsgs.push({role:"assistant",content:res.content});
-   const txt=res.content.filter(b=>b.type==="text").map(b=>b.text).join("").trim();if(txt)aiAdd("A",txt);
-   if(res.stop_reason==="refusal"){aiAdd("T","이 요청은 모델이 답하지 않았습니다.");break}
-   if(res.stop_reason==="max_tokens"){aiAdd("T","답이 길어 중간에 끊겼습니다. 나눠서 물어봐 주세요.");break}
-   if(res.stop_reason==="pause_turn")continue;
-   if(res.stop_reason!=="tool_use")break;
-   const results=[];
-   for(const b of res.content)if(b.type==="tool_use"){let out,bad=false;try{out=aiTool(b.name,b.input)}catch(e){out={error:String(e.message||e)};bad=true}
-    aiAdd("T","· "+({get_state:"현재 상태 읽음",set_angles:"각도 바꿈",go_to_zone:"축으로 이동",zone_table:"각도표 읽음"}[b.name]||b.name)+(bad?" (실패)":""));
-    const r={type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)};if(bad)r.is_error=true;results.push(r)}
-   aiMsgs.push({role:"user",content:results})}
- }catch(e){aiMsgs.length=mark;const A=AnthropicSDK;let m;
-  if(e.message==="NOKEY")m="API 키를 먼저 넣어 주세요.";
-  else if(e.message==="NOSDK")m="AI 모듈을 불러오지 못했습니다. 인터넷 연결(또는 회사망 차단)을 확인해 주세요.";
-  else if(A&&e instanceof A.AuthenticationError)m="API 키가 맞지 않습니다.";
-  else if(A&&e instanceof A.PermissionDeniedError)m="이 키로는 이 모델을 쓸 수 없습니다.";
-  else if(A&&e instanceof A.RateLimitError)m="요청이 많습니다. 잠시 뒤에 다시 보내 주세요.";
-  else if(A&&e instanceof A.APIConnectionError)m="서버에 연결하지 못했습니다. 인터넷이나 회사망 차단을 확인해 주세요.";
-  else if(A&&e instanceof A.APIError)m="API 오류 "+(e.status||"")+": "+e.message;
-  else m="오류: "+(e.message||e);
-  aiAdd("T",m)}
- finally{wait.remove();aiBusy=false;$("aiSend").disabled=false}}
-$("aiSend").onclick=aiSend;
-$("aiApp").onclick=()=>{const q=$("aiIn").value.trim()||"지금 상태를 설명하고, 다음에 무엇을 하면 좋을지 알려줘.";
- const text="나는 TEM(Thermo Fisher Metrios AX, Velox) 작업자이고, 실리콘 키쿠치 패턴을 보면서 FIB 라멜라의 존 엑시스를 맞추는 일을 해. 아래는 내가 쓰는 Si 존 엑시스 시뮬레이터의 현재 상태야. 컷 각은 웨이퍼 법선 둘레로 단면 방향을 돌린 각이고, alpha는 화면 가로축 둘레 틸트, beta는 화면 세로축 둘레 틸트야. 축 이름은 이 상태에 나온 표기를 그대로 써 줘. 짧고 쉬운 말로, 왜 그런지도 한두 문장으로 알려줘.\n\n"+JSON.stringify(aiState(),null,1)+"\n\n질문: "+q;
- try{navigator.clipboard&&navigator.clipboard.writeText(text)}catch(e){}
- window.open("https://claude.ai/new?q="+encodeURIComponent(text),"_blank","noopener");aiAdd("T","Claude 앱으로 넘겼습니다. 새 대화에 내용이 안 들어가 있으면 붙여넣기 하세요(복사해 두었습니다).")};
-$("aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend()}});
-$("aiClear").onclick=()=>{aiMsgs=[];$("aiLog").innerHTML=""};
-$("bAi").onclick=()=>{S.ai=!S.ai;modeUI();if(S.ai)$("aiSec").scrollIntoView({block:"nearest"})};
-try{$("aiKey").value=localStorage.getItem("siTrackerKey")||""}catch(e){}
 addEventListener("resize",draw);
 {const q=new URLSearchParams(location.hash.slice(1));for(const k of["cut","ax","ay","az"])if(q.has(k))S[k]=+q.get(k);
  if(q.has("path")){S.path=q.get("path");document.querySelectorAll("[data-path]").forEach(x=>x.classList.toggle("on",x.dataset.path===S.path))}
@@ -782,7 +697,7 @@ if(location.hash.includes("selftest")){const r=cvD.getBoundingClientRect(),cx=r.
  out.after_delete=lines.length;{const n0=jobs.length;S.cut=30;S.ax=1.5;S.ay=0;setup();sync();$("jobName").value="t<est";$("jobAdd").click();S.cut=0;S.ax=0;setup();sync();$("jobList").querySelector("[data-j='0'] td").click();out.job=[jobs.length-n0,S.cut,S.ax];$("jobList").querySelector("[data-jd='0']").click();out.job_after_delete=jobs.length-n0}
  $("pCut").value=30;$("pStruct").value="wl";$("pGo").click();out.plan=[$("planBox").querySelectorAll("li").length,$("planBox").textContent.includes("[140]"),S.cut];$("pPurpose").value="hr";draw();$("planBox").querySelector("[data-plan=near]").click();
  {S.cut=0;S.ax=S.ay=0;setup();sync();pickTarget([1,0,3]);const lad=betaLadder(0).filter(q=>q.s<=4&&q.b>-1&&q.b<50).map(q=>[q.u.join(""),+q.b.toFixed(2)]);out.ladder=lad;out.ladder_html=$("gBox").querySelectorAll(".ladder button").length}
- out.ai_tools=[aiTool("set_angles",{cut_deg:30,alpha_deg:0,beta_deg:null}).cut_deg,aiTool("go_to_zone",{u:1,v:4,w:0}).on_zone_axis,aiTool("zone_table",{kind:"cut"}).rows.length];aiTool("set_angles",{cut_deg:0,alpha_deg:0,beta_deg:0});
+ S.cut=0;S.ax=S.ay=0;setup();sync();
  const f0=S.fov;cvD.dispatchEvent(new WheelEvent("wheel",{deltaY:-100,bubbles:true,cancelable:true}));out.zoom=[f0,+S.fov.toFixed(3)];$("zOut").click();$("zOut").click();out.zoom_out=+S.fov.toFixed(3);
  $("bMany").click();draw();out.spots_many=S.spots.length;$("bMany").click();draw();out.spots_normal=S.spots.length;
  out.auto_target_at_cut30=(()=>{S.cut=30;S.ax=S.ay=0;setup();sync();return[fZ(G.t.u),+G.tl.ax.toFixed(3),+G.tl.ay.toFixed(3)]})();
