@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Si Kikuchi / Zone Axis Tracker</title>
+<meta name="description" content="실리콘 키쿠치 패턴과 존 액시스를 틸트 각도에 따라 따라가 보는 도구입니다.">
+<meta property="og:title" content="실리콘 키쿠치 존 액시스">
+<meta property="og:description" content="키쿠치 패턴과 존 액시스를 각도에 따라 따라가는 도구">
+<meta property="og:image" content="https://emelmusekor.github.io/shots/si-zone-tracker.webp">
+<meta property="og:url" content="https://emelmusekor.github.io/si-zone-tracker/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M3 10l26 12M5 27L27 5M16 2v28' stroke='%23bbb' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%236f6'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 body{margin:0;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) 390px;font:12.5px/1.4 "Segoe UI","Malgun Gothic",sans-serif;color:#222;background:#d9d9d9;overflow:hidden}
@@ -145,6 +151,9 @@ body.mobile .plan button{padding:7px 10px}
 .ladder{display:flex;flex-wrap:wrap;gap:4px 3px;align-items:center;font-family:Consolas,monospace;font-size:12px;margin-top:4px}
 .ladder button{padding:2px 6px}.ladder span{color:#b5b5b5}.ladder span b{color:#6cb6ff}
 body.mobile .ladder button{padding:6px 8px;font-size:14px}
+.sec h3,.help{font-size:12px}.help{color:#595959}.row2 label,.kv b,.gTab th{color:#666}
+@media (pointer:coarse){button,select,input:not([type=range]):not([type=checkbox]){min-height:36px}}
+:focus-visible{outline:3px solid #3478f6;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -708,6 +717,24 @@ if(location.hash.includes("selftest")){const r=cvD.getBoundingClientRect(),cx=r.
  setTimeout(()=>{$("path").closest(".sec").querySelector("[data-path=b]").click();setTimeout(()=>{out.guide_end=[S.ax,S.ay,$("zaBig").textContent,$("gBox").textContent.includes("도착 확인")];out.table_1deg=[pathRows.length,pathRows[30].b];const pre=document.createElement("pre");pre.id="dump";pre.textContent=JSON.stringify(out);document.body.appendChild(pre)},900)},900)}
 if(location.hash.includes("testline")&&S.spots.length>2){const g=S.geo,t=sp=>({x:(sp.px-g.cx)/g.s,y:-(sp.py-g.cy)/g.s,h:sp.h}),o=S.spots.slice(1).sort((a,b)=>Math.hypot(a.px-g.cx,a.py-g.cy)-Math.hypot(b.px-g.cx,b.py-g.cy)),a=t(S.spots[0]),b=t(o[0]),c=t(o[o.length-1]);
  lines.push({x1:a.x,y1:a.y,h1:a.h,x2:b.x,y2:b.y,h2:b.h},{x1:b.x,y1:b.y,h1:b.h,x2:c.x,y2:c.y,h2:c.h},{x1:-.03,y1:-.04,x2:.02,y2:-.05,h1:null,h2:null});S.meas=true;$("bMeas").classList.add("on");draw()}
+</script>
+<script>
+// 이름표 없는 입력칸에 읽어 줄 이름을 붙임
+(function(){
+ const N={wafer:'웨이퍼',zu:'0° 입사 방향 u',zv:'0° 입사 방향 v',zw:'0° 입사 방향 w',yu:'웨이퍼 법선 u',yv:'웨이퍼 법선 v',yw:'웨이퍼 법선 w',orient:'화면 방향',cutR:'컷 각 슬라이더',cut:'컷 각',axR:'α tilt 슬라이더',ax:'α tilt',ayR:'β tilt 슬라이더',ay:'β tilt',azR:'Z 회전 슬라이더',az:'Z 회전',step:'Step',stSel:'학습 주제',gPol:'목표',gUvw:'목표 축 지수',ox:'중심에서 오른쪽 거리',oy:'중심에서 위 거리',ou:'거리 단위',ppd:'장비 비례값',jobName:'기록 이름'};
+ const dir={'-1':'줄이기','1':'늘리기'};
+ function name(){
+  document.querySelectorAll('input,select,textarea').forEach(e=>{
+   if(e.getAttribute('aria-label')||e.closest('label'))return;
+   let t=N[e.id];
+   if(!t){const p=e.parentElement,l=p&&p.querySelector('label');t=(l&&l.textContent.trim())||(p&&p.textContent.trim().slice(0,30))||e.placeholder||e.id}
+   if(t)e.setAttribute('aria-label',t);
+  });
+  document.querySelectorAll('button[data-s]').forEach(b=>{const [k,d]=b.dataset.s.split(',');b.setAttribute('aria-label',(N[k]||k)+' '+dir[d])});
+  const w=document.getElementById('pathWrap');if(w){w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label','각도표')}
+ }
+ name();new MutationObserver(name).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
