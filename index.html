@@ -474,41 +474,52 @@ function centerBands(R){const out=[];for(const r of refl){if(r.w<0.25)continue;c
 const cvD=$("cvD"),cvS=$("cvS");
 function fit(c){const r=c.getBoundingClientRect(),p=devicePixelRatio||1;c.width=Math.max(1,r.width*p);c.height=Math.max(1,r.height*p);const x=c.getContext("2d");x.setTransform(p,0,0,p,0,0);return[x,r.width,r.height]}
 function line(ctx,a,b,c,cx,cy,s,L){const A=a,B=-b,C=-a*cx+b*cy+c*s,n2=A*A+B*B;if(n2<1e-20)return;const x0=-C*A/n2,y0=-C*B/n2,q=Math.sqrt(n2),dx=-B/q*L,dy=A/q*L;ctx.beginPath();ctx.moveTo(x0-dx,y0-dy);ctx.lineTo(x0+dx,y0+dy);ctx.stroke()}
+// 이름표는 중요한 것부터 그리고 서로 겹치는 것은 건너뛴다. 어두운 테두리를 둘러 밝은 무늬 위에서도 읽힌다.
+function putLabels(ctx,list,W,box,halo){
+ ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle=halo;
+ for(const l of list.sort((a,b)=>a.p-b.p)){
+  ctx.font=l.f||"12px Consolas,monospace";const w=ctx.measureText(l.t).width;let x=l.x;if(x+w>W-3)x=Math.max(3,l.px===undefined?W-3-w:l.px-w-7);
+  const b=[x-2,l.y-11,x+w+2,l.y+3];if(!l.must&&box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;
+  box.push(b);ctx.strokeText(l.t,x,l.y);ctx.fillStyle=l.c;ctx.fillText(l.t,x,l.y)}}
+// 좁은 창에서는 설명 줄을 여러 줄로 나눈다. up이면 아래에서 위로 쌓는다. 쓴 줄 수를 돌려준다.
+function putLines(ctx,parts,gap,x,y,W,up){
+ const L=[];let cur="";for(const q of parts){const n=cur?cur+gap+q:q;if(cur&&ctx.measureText(n).width>W-x-6){L.push(cur);cur=q}else cur=n}L.push(cur);
+ ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.6)";
+ L.forEach((t,i)=>{const yy=up?y-(L.length-1-i)*15:y+i*15;ctx.strokeText(t,x,yy);ctx.fillText(t,x,yy)});return L.length}
 function drawD(){
  const[ctx,W,H]=fit(cvD);if(W<5)return;const cx=W/2,cy=H/2,s=Math.min(W,H)/2/Math.tan(S.fov*D),R=Rcur(),L=4*(W+H);S.geo={cx,cy,s};S.dPts=[];
- ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+ const LB=[];ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
  if(S.kik){const g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)/1.4);g.addColorStop(0,"#3a3a3a");g.addColorStop(1,"#080808");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  const lab=[];
   for(const r of refl){if(r.g>S.gmax||r.w<0.05)continue;const n=nrm(mv(R,r.gc)),q=Math.hypot(n[0],n[1]);if(q<1e-6)continue;const p=Math.abs(n[2])/q;if(p>2.2*Math.tan(S.fov*D)+.05)continue;
    const off=Math.sin(r.th)*Math.sqrt(1+p*p),al=Math.min(1,Math.pow(r.w,.8)*S.sat);
    ctx.strokeStyle=`rgba(255,255,255,${.09*al})`;ctx.lineWidth=Math.max(1,2*off/q*s);line(ctx,n[0],n[1],n[2],cx,cy,s,L);
    const c1=n[2]-off,c2=n[2]+off,[ex,de]=Math.abs(c1)>Math.abs(c2)?[c1,c2]:[c2,c1];
    ctx.lineWidth=Math.max(.6,1.3*al);ctx.strokeStyle=`rgba(255,255,255,${.8*al})`;line(ctx,n[0],n[1],ex,cx,cy,s,L);
    ctx.strokeStyle=`rgba(0,0,0,${.8*al})`;line(ctx,n[0],n[1],de,cx,cy,s,L);
-   if(S.lbl&&r.w>=.35){const t=-n[2]/(q*q),px=cx+n[0]*t*s,py=cy-n[1]*t*s;if(px>30&&px<W-40&&py>50&&py<H-10&&Math.hypot(px-cx,py-cy)>26)lab.push([px+4,py-4,fP(r.h)])}}
-  ctx.fillStyle="#9fd0ff";ctx.font="10px Consolas,monospace";const used=[];for(const[x,y,t]of lab){if(used.some(([a,b])=>Math.abs(a-x)<44&&Math.abs(b-y)<12))continue;used.push([x,y]);ctx.fillText(t,x,y)}}
+   if(S.lbl&&r.w>=.35){const t=-n[2]/(q*q),px=cx+n[0]*t*s,py=cy-n[1]*t*s;if(px>30&&px<W-40&&py>50&&py<H-10&&Math.hypot(px-cx,py-cy)>26)LB.push({x:px+4,y:py-4,t:fP(r.h),c:"#9fd0ff",f:"11px Consolas,monospace",p:40-r.w})}}}
  S.spots=[{px:cx,py:cy,h:[0,0,0],tx:0,ty:0,I:1,g:0}];
- if(S.spot){ctx.font="10px Consolas,monospace";
+ if(S.spot){
   for(const r of refl)for(const sg of[1,-1]){const g=mv(R,r.gc).map(x=>x*sg),sx=g[2]+S.lam*r.g*r.g/2,I=(S.many?Math.sqrt(r.w):r.w*r.w)/(1+Math.pow(Math.PI*sx*(S.many?15:S.thk),2))*(S.many?Math.max(2,S.sat):S.sat);if(I<.004)continue;
    const px=cx+S.lam*g[0]*s,py=cy-S.lam*g[1]*s;if(px<-5||px>W+5||py<-5||py>H+5)continue;S.spots.push({px,py,h:r.h.map(x=>x*sg),tx:S.lam*g[0],ty:S.lam*g[1],I,g:r.g});
    ctx.fillStyle=`rgba(255,255,255,${Math.min(1,.25+I*2)})`;ctx.beginPath();ctx.arc(px,py,1.2+4.5*Math.pow(Math.min(1,I),.35),0,7);ctx.fill();
-   if(S.lbl&&I>(S.many?.25:.05)){ctx.fillStyle="#7dff9a";ctx.fillText(idx(r.h.map(x=>x*sg)),px+6,py-5)}}
+   if(S.lbl&&I>(S.many?.25:.05))LB.push({x:px+6,y:py-5,px,t:idx(r.h.map(x=>x*sg)),c:"#7dff9a",p:30-Math.min(1,I)})}
   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(cx,cy,6,0,7);ctx.fill()}
- if(S.pole){ctx.font="12px Consolas,monospace";const tx=Math.tan(S.fov*D)*W/Math.min(W,H),ty=Math.tan(S.fov*D)*H/Math.min(W,H);
+ if(S.pole){const tx=Math.tan(S.fov*D)*W/Math.min(W,H),ty=Math.tan(S.fov*D)*H/Math.min(W,H);
   for(const z of zones){if(z.s>6)continue;let w=mv(R,z.l0),u=z.u;if(w[2]<0){w=w.map(x=>-x);u=u.map(x=>-x)}if(w[2]<1e-6)continue;const x=w[0]/w[2],y=w[1]/w[2];if(Math.abs(x)>tx||Math.abs(y)>ty)continue;
-   const px=cx+x*s,py=cy-y*s;ctx.strokeStyle=ctx.fillStyle="#ffcc33";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py,5,0,7);ctx.stroke();ctx.fillText(fZ(u),px+8,py+14);S.dPts.push({x:px,y:py,u})}
+   const px=cx+x*s,py=cy-y*s;ctx.strokeStyle=ctx.fillStyle="#ffcc33";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py,5,0,7);ctx.stroke();LB.push({x:px+8,y:py+14,px,t:fZ(u),c:"#ffcc33",p:10+z.s});S.dPts.push({x:px,y:py,u})}
   if(S.near0&&!S.exact){const w=mv(R,S.near0.l0);if(w[2]>1e-6){const px=cx+w[0]/w[2]*s,py=cy-w[1]/w[2]*s;ctx.strokeStyle="#ff5d73";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,py);ctx.stroke();ctx.setLineDash([]);
-    const qx=Math.max(30,Math.min(W-90,px)),qy=Math.max(60,Math.min(H-30,py));ctx.fillStyle="#ff8b9a";ctx.fillText(fZ(S.near0.u)+" "+S.near0.t.toFixed(2)+"°",(cx+qx)/2+8,(cy+qy)/2-8)}}}
+    const qx=Math.max(30,Math.min(W-90,px)),qy=Math.max(60,Math.min(H-30,py));LB.push({x:(cx+qx)/2+8,y:(cy+qy)/2-8,t:fZ(S.near0.u)+" "+S.near0.t.toFixed(2)+"°",c:"#ff8b9a",p:1,must:1})}}}
  if(G){const w=mv(R,G.t.l0);if(w[2]>1e-6){const tx=cx+w[0]/w[2]*s,ty=cy-w[1]/w[2]*s,dx=tx-cx,dy=ty-cy,k=Math.min(1,(W/2-40)/Math.abs(dx||1e-9),(H/2-40)/Math.abs(dy||1e-9)),ex=cx+dx*k,ey=cy+dy*k;
    ctx.strokeStyle=ctx.fillStyle="#35e06f";ctx.lineWidth=2.5;
    if(Math.hypot(dx,dy)>8){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();const a=Math.atan2(ey-cy,ex-cx);ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-13*Math.cos(a-.4),ey-13*Math.sin(a-.4));ctx.lineTo(ex-13*Math.cos(a+.4),ey-13*Math.sin(a+.4));ctx.fill()}
    if(k>=1){ctx.beginPath();ctx.arc(tx,ty,10,0,7);ctx.stroke()}
-   ctx.font="600 13px Segoe UI";ctx.fillText(`목표 ${fZ(G.t.u)}  ${(Math.acos(Math.min(1,w[2]))/D).toFixed(2)}°`,Math.min(W-150,Math.max(10,ex+12)),Math.min(H-30,Math.max(60,ey-12)))}}
+   LB.push({x:Math.min(W-150,Math.max(10,ex+12)),y:Math.min(H-30,Math.max(60,ey-12)),t:`목표 ${fZ(G.t.u)}  ${(Math.acos(Math.min(1,w[2]))/D).toFixed(2)}°`,c:"#35e06f",f:"600 13px Segoe UI",p:0,must:1})}}
  ctx.strokeStyle="#3478f6";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-10,cy);ctx.lineTo(cx+10,cy);ctx.moveTo(cx,cy-10);ctx.lineTo(cx,cy+10);ctx.stroke();
  const gb=[1,2,5,10,20,50].find(v=>S.lam*v/10*s>70)||50,Lp=S.lam*gb/10*s;ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(14,H-14);ctx.lineTo(14+Lp,H-14);ctx.stroke();ctx.fillStyle="#fff";ctx.font="12px Segoe UI";ctx.fillText(gb+" 1/nm",14,H-22);
  {const hf=Math.min(W,H)/2;ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;ctx.strokeRect(cx-hf+.5,cy-hf+.5,2*hf-1,2*hf-1)}
- ctx.fillStyle="#fff";ctx.font="600 15px Segoe UI";ctx.fillText($("zaBig").textContent+(S.exact?"":"   ("+fZ(S.near0.u)+" 에서 "+S.near0.t.toFixed(2)+"°)"),12,22);
- ctx.font="11px Segoe UI";ctx.fillStyle="#bbb";ctx.fillText(`컷 ${S.cut.toFixed(2)}°   α tilt ${S.ax.toFixed(2)}°   β tilt ${S.ay.toFixed(2)}°   Z ${S.az.toFixed(2)}°   ${S.kv} kV   CL ${Math.round(S.cl)} mm`,12,38);
+ ctx.fillStyle="#fff";ctx.font="600 15px Segoe UI";putLines(ctx,[$("zaBig").textContent+(S.exact?"":"   ("+fZ(S.near0.u)+" 에서 "+S.near0.t.toFixed(2)+"°)")],"",12,22,W);
+ ctx.font="12px Segoe UI";ctx.fillStyle="#c4c4c4";const nL=putLines(ctx,[`컷 ${S.cut.toFixed(2)}°`,`α tilt ${S.ax.toFixed(2)}°`,`β tilt ${S.ay.toFixed(2)}°`,`Z ${S.az.toFixed(2)}°`,`${S.kv} kV`,`CL ${Math.round(S.cl)} mm`],"   ",12,38,W);
+ putLabels(ctx,LB,W,[[0,0,W*.9,30+nL*15],[8,H-36,Math.max(60,Lp+18),H]],"rgba(0,0,0,.82)");
  drawMeas(ctx);
 }
 function drawS(){
@@ -518,11 +529,12 @@ function drawS(){
  for(const r of refl){if(!["111","220","400","311"].includes(r.fam))continue;
   const n=nrm(mv(R,r.gc)),e1=nrm(cross(n,Math.abs(n[2])<.9?[0,0,1]:[1,0,0])),e2=cross(n,e1);const strong=r.fam!=="311";ctx.strokeStyle=strong?"#8e8e8e":"#3f3f3f";ctx.lineWidth=strong?1.1:.7;ctx.beginPath();let pen=false;
   for(let t=0;t<=360;t+=1.5){const c=Math.cos(t*D),s_=Math.sin(t*D),p=[c*e1[0]+s_*e2[0],c*e1[1]+s_*e2[1],c*e1[2]+s_*e2[2]];if(p[2]<-1e-9){pen=false;continue}const[q0,q1]=P(p);pen?ctx.lineTo(q0,q1):(ctx.moveTo(q0,q1),pen=true)}ctx.stroke()}
- ctx.font="11px Consolas,monospace";
+ const LB=[];
  for(const z of zones){if(z.s>5)continue;for(const sg of[1,-1]){const w=mv(R,z.l0).map(x=>x*sg);if(w[2]<.015)continue;const[x,y]=P(w);
-  ctx.fillStyle=z.s<=3?"#ff6b6b":"#c8c8c8";ctx.beginPath();ctx.arc(x,y,z.s<=3?4:2.2,0,7);ctx.fill();S.sPts.push({x,y,u:z.u.map(v=>v*sg)});if(z.s<=4)ctx.fillText(fZ(z.u.map(v=>v*sg)),x+5,y-5)}}
+  ctx.fillStyle=z.s<=3?"#ff6b6b":"#c8c8c8";ctx.beginPath();ctx.arc(x,y,z.s<=3?4:2.2,0,7);ctx.fill();S.sPts.push({x,y,u:z.u.map(v=>v*sg)});if(z.s<=4)LB.push({x:x+5,y:y-5,px:x,t:fZ(z.u.map(v=>v*sg)),c:z.s<=3?"#ff8585":"#d4d4d4",p:z.s})}}
  ctx.strokeStyle="#3478f6";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-9,cy);ctx.lineTo(cx+9,cy);ctx.moveTo(cx,cy-9);ctx.lineTo(cx,cy+9);ctx.stroke();
- ctx.fillStyle="#999";ctx.font="11px Segoe UI";ctx.fillText("Stereogram · 중심(+) = 현재 빔 · 빨강 = 주요 정대축 · 선 = {111} {220} {400} {311} 면",10,H-8);
+ ctx.fillStyle="#b0b0b0";ctx.font="12px Segoe UI";const nL=putLines(ctx,["Stereogram","중심(+) = 현재 빔","빨강 = 주요 정대축","선 = {111} {220} {400} {311} 면"]," · ",10,H-8,W,1);
+ putLabels(ctx,LB,W,[[0,H-8-nL*15,W,H]],"rgba(27,27,28,.9)");
 }
 function draw(){readout();cvD.style.display=S.view==="s"?"none":"";cvS.style.display=S.view==="d"?"none":"";if(S.view!=="s")drawD();if(S.view!=="d")drawS()}
 function sync(){const w=x=>{x=((x+180)%360+360)%360-180;return Math.round(x*1000)/1000};
