@@ -121,7 +121,7 @@ button:disabled{opacity:.4}
 #near tr:hover td,#path tbody tr:hover td{background:#094771}
 #pathWrap{border-color:#444;background:#1e1e1e}
 #path th{background:#333;color:#bbb}
-#path tr.cur td{background:#5a4a00}
+#path tr.cur td{background:#4a3d00}
 .row2 label{color:#aaa}
 #st{background:#007acc;color:#fff;border-top:0;display:flex;justify-content:space-between;gap:14px}
 #stMsg{overflow:hidden;text-overflow:ellipsis}#stInfo{flex-shrink:0}
@@ -578,7 +578,7 @@ function drawMeas(ctx){const{cx,cy,s}=S.geo,all=[...lines,...(mline?[mline]:[])]
   ctx.fillStyle="#e5484d";ctx.beginPath();ctx.arc(bx,by,12,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx-5,by-5);ctx.lineTo(bx+5,by+5);ctx.moveTo(bx+5,by-5);ctx.lineTo(bx-5,by+5);ctx.stroke()}
  $("measSec").style.display=all.length||S.meas?"":"none";
  $("meas").innerHTML=all.length?`<tr style="color:#9a9a9a"><td>#</td><td>길이 nm⁻¹</td><td>d (Å)</td><td>mrad</td><td>틸트°</td><td>mm</td><td>px</td><td>방향°</td><td>스폿 차</td><td></td></tr>`+all.map((l,i)=>{const m=mInfo(l);
-  return`<tr data-row="${i}"${i===sel?' style="background:#5a4a00"':""}><td>${i+1}</td><td><b>${m.g10.toFixed(3)}</b></td><td>${m.d.toFixed(3)}</td><td>${m.mrad.toFixed(2)}</td><td>${(m.mrad*0.0572958).toFixed(3)}</td><td>${(m.dl*S.cl).toFixed(3)}</td><td>${toPX(m.dl).toFixed(1)}</td><td>${m.ang.toFixed(1)}</td><td>${m.dh?idx(m.dh)+" ("+m.dth.toFixed(3)+")":"—"}</td><td>${i<lines.length?`<button data-del="${i}" style="padding:2px 10px">×</button>`:""}</td></tr>`}).join(""):`<tr><td style="color:#a6a6a6">패턴 위에서 끌어서 선을 그으세요.</td></tr>`}
+  return`<tr data-row="${i}"${i===sel?' style="background:#4a3d00"':""}><td>${i+1}</td><td><b>${m.g10.toFixed(3)}</b></td><td>${m.d.toFixed(3)}</td><td>${m.mrad.toFixed(2)}</td><td>${(m.mrad*0.0572958).toFixed(3)}</td><td>${(m.dl*S.cl).toFixed(3)}</td><td>${toPX(m.dl).toFixed(1)}</td><td>${m.ang.toFixed(1)}</td><td>${m.dh?idx(m.dh)+" ("+m.dth.toFixed(3)+")":"—"}</td><td>${i<lines.length?`<button data-del="${i}" style="padding:2px 10px">×</button>`:""}</td></tr>`}).join(""):`<tr><td style="color:#a6a6a6">패턴 위에서 끌어서 선을 그으세요.</td></tr>`}
 $("gPol").onchange=e=>{S.gPol=e.target.value;draw()};
 ["ox","oy","ou"].forEach(i=>$(i).addEventListener("input",draw));
 $("oApply").onclick=()=>{const o=offTarget(Rcur());if(!o)return;S.gPrev=[S.ax,S.ay];S.ax=o.t.ax;S.ay=o.t.ay;$("ox").value=$("oy").value=0;sync()};
