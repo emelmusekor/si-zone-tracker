@@ -31,7 +31,7 @@ button.on{background:#2b6be0;color:#fff;border-color:#2a62c9}
 #zaSub.ok{color:#0a7a2f}
 .kv{display:grid;grid-template-columns:76px 1fr;gap:2px 6px}
 .kv b{font-weight:400;color:#9a9a9a}
-.mono{font-family:Consolas,monospace}
+.mono{font-family:Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace}
 .tilt{display:grid;grid-template-columns:50px 26px 1fr 26px 70px;gap:4px;align-items:center;margin:4px 0}
 .tilt input[type=range]{width:100%;padding:0}
 .tilt input[type=number]{width:70px}
@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%}
 .row2 label{color:#9a9a9a;display:block}
 .row2 input{width:100%}
 .chk{display:inline-flex;gap:5px;align-items:center;margin:2px 10px 2px 0}
-#st{grid-column:1/3;background:#e6e6e6;border-top:1px solid #a9a9a9;padding:3px 10px;font-family:Consolas,monospace;font-size:12px;color:#333;white-space:pre;overflow:hidden}
+#st{grid-column:1/3;background:#e6e6e6;border-top:1px solid #a9a9a9;padding:3px 10px;font-family:Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace;font-size:12px;color:#333;white-space:pre;overflow:hidden}
 .help{color:#a6a6a6;font-size:11.5px;margin-top:4px}
 .study{background:#fffbe8;border:1px solid #e6d9a6;border-radius:6px;padding:7px 9px;margin-top:6px;line-height:1.6}
 .study b{color:#7a5200}
@@ -67,11 +67,11 @@ body.mobile #st{overflow-x:auto;font-size:11px}
 body.mobile #pathWrap{max-height:40vh}
 .gHead{font-size:16px;margin-bottom:5px}.gHead b{font-size:22px}
 .gLeft{color:#b00020;font-weight:600;margin-left:6px}.gOk{color:#0a7a2f;font-weight:700;margin-left:6px}
-.gTab td,.gTab th{padding:3px 6px;text-align:right;border-bottom:1px solid #ddd;font-family:Consolas,monospace}
+.gTab td,.gTab th{padding:3px 6px;text-align:right;border-bottom:1px solid #ddd;font-family:Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace}
 .gTab th{color:#9a9a9a;font-weight:500}.gTab td:first-child{text-align:left;font-family:inherit}
 .gD{font-weight:700;color:#1a4fc0;font-size:15px}
 .gLine{margin-top:5px}
-.gChk{background:#eaf7ee;border:1px solid #b9dfc4;border-radius:6px;padding:6px 8px;margin-top:6px;font-family:Consolas,monospace;font-size:12px}
+.gChk{background:#eaf7ee;border:1px solid #b9dfc4;border-radius:6px;padding:6px 8px;margin-top:6px;font-family:Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace;font-size:12px}
 #gBox button{padding:6px 12px}
 .calc{background:#eef3fb;border:1px solid #c5d3ea;border-radius:6px;padding:7px 9px;margin-top:8px}
 .calc input{padding:3px 5px}
@@ -150,7 +150,7 @@ body.mobile #aiLog{max-height:30vh}
 textarea{padding:6px;resize:vertical}
 .plan{margin:8px 0 0;padding-left:20px}.plan li{margin:8px 0;line-height:1.6}.plan b{color:#9cdcfe}.plan li>b:first-child{color:#ffd479}.plan button{padding:3px 9px;margin:3px 4px 0 0}
 body.mobile .plan button{padding:7px 10px}
-.ladder{display:flex;flex-wrap:wrap;gap:4px 3px;align-items:center;font-family:Consolas,monospace;font-size:12px;margin-top:4px}
+.ladder{display:flex;flex-wrap:wrap;gap:4px 3px;align-items:center;font-family:Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace;font-size:12px;margin-top:4px}
 .ladder button{padding:2px 6px}.ladder span{color:#b5b5b5}.ladder span b{color:#6cb6ff}
 body.mobile .ladder button{padding:6px 8px;font-size:14px}
 .sec h3,.help{font-size:12px}#insp .help,#insp .row2 label,#insp .kv b{color:#adadad}
@@ -478,7 +478,7 @@ function line(ctx,a,b,c,cx,cy,s,L){const A=a,B=-b,C=-a*cx+b*cy+c*s,n2=A*A+B*B;if
 function putLabels(ctx,list,W,box,halo){
  ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle=halo;
  for(const l of list.sort((a,b)=>a.p-b.p)){
-  ctx.font=l.f||"12px Consolas,monospace";const w=ctx.measureText(l.t).width;let x=l.x;if(x+w>W-3)x=Math.max(3,l.px===undefined?W-3-w:l.px-w-7);
+  ctx.font=l.f||"12px Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace";const w=ctx.measureText(l.t).width;let x=l.x;if(x+w>W-3)x=Math.max(3,l.px===undefined?W-3-w:l.px-w-7);
   const b=[x-2,l.y-11,x+w+2,l.y+3];if(!l.must&&box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;
   box.push(b);ctx.strokeText(l.t,x,l.y);ctx.fillStyle=l.c;ctx.fillText(l.t,x,l.y)}}
 // 좁은 창에서는 설명 줄을 여러 줄로 나눈다. up이면 아래에서 위로 쌓는다. 쓴 줄 수를 돌려준다.
@@ -496,7 +496,7 @@ function drawD(){
    const c1=n[2]-off,c2=n[2]+off,[ex,de]=Math.abs(c1)>Math.abs(c2)?[c1,c2]:[c2,c1];
    ctx.lineWidth=Math.max(.6,1.3*al);ctx.strokeStyle=`rgba(255,255,255,${.8*al})`;line(ctx,n[0],n[1],ex,cx,cy,s,L);
    ctx.strokeStyle=`rgba(0,0,0,${.8*al})`;line(ctx,n[0],n[1],de,cx,cy,s,L);
-   if(S.lbl&&r.w>=.35){const t=-n[2]/(q*q),px=cx+n[0]*t*s,py=cy-n[1]*t*s;if(px>30&&px<W-40&&py>50&&py<H-10&&Math.hypot(px-cx,py-cy)>26)LB.push({x:px+4,y:py-4,t:fP(r.h),c:"#9fd0ff",f:"11px Consolas,monospace",p:40-r.w})}}}
+   if(S.lbl&&r.w>=.35){const t=-n[2]/(q*q),px=cx+n[0]*t*s,py=cy-n[1]*t*s;if(px>30&&px<W-40&&py>50&&py<H-10&&Math.hypot(px-cx,py-cy)>26)LB.push({x:px+4,y:py-4,t:fP(r.h),c:"#9fd0ff",f:"11px Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace",p:40-r.w})}}}
  S.spots=[{px:cx,py:cy,h:[0,0,0],tx:0,ty:0,I:1,g:0}];
  if(S.spot){
   for(const r of refl)for(const sg of[1,-1]){const g=mv(R,r.gc).map(x=>x*sg),sx=g[2]+S.lam*r.g*r.g/2,I=(S.many?Math.sqrt(r.w):r.w*r.w)/(1+Math.pow(Math.PI*sx*(S.many?15:S.thk),2))*(S.many?Math.max(2,S.sat):S.sat);if(I<.004)continue;
@@ -567,7 +567,7 @@ function mpt(e,r){let px=e.clientX-r.left,py=e.clientY-r.top-(e.pointerType==="t
  return{x:(px-S.geo.cx)/S.geo.s,y:-(py-S.geo.cy)/S.geo.s,h}}
 function mInfo(l){const dl=Math.hypot(l.x2-l.x1,l.y2-l.y1),g=dl/S.lam,o={dl,g10:g*10,d:g>0?1/g:Infinity,mrad:Math.atan(dl)*1000,ang:((Math.atan2(l.y2-l.y1,l.x2-l.x1)/D)%180+180)%180};
  if(l.h1&&l.h2){const dh=l.h2.map((v,i)=>v-l.h1[i]);if(len(dh)){o.dh=dh;o.dth=A_SI/len(dh)}}return o}
-function drawMeas(ctx){const{cx,cy,s}=S.geo,all=[...lines,...(mline?[mline]:[])];ctx.font="12px Consolas,monospace";
+function drawMeas(ctx){const{cx,cy,s}=S.geo,all=[...lines,...(mline?[mline]:[])];ctx.font="12px Consolas,Pretendard,Noto Sans KR,Malgun Gothic,monospace";
  if(S.meas&&S.hov&&!mline){ctx.strokeStyle="#ff9f1a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx+S.hov.x*s,cy-S.hov.y*s,11,0,7);ctx.stroke()}
  all.forEach((l,i)=>{const x1=cx+l.x1*s,y1=cy-l.y1*s,x2=cx+l.x2*s,y2=cy-l.y2*s,m=mInfo(l);
   const on=i===sel;ctx.strokeStyle=ctx.fillStyle=on?"#ffe14d":"#ff9f1a";ctx.lineWidth=on?3.5:2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
