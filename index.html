@@ -18,7 +18,7 @@ body{margin:0;word-break:keep-all;overflow-wrap:break-word;height:100vh;display:
 .grp>span.t{color:#555;margin-right:2px}
 input,select,button{font:inherit;border:1px solid #a6a6a6;border-radius:4px;background:#fff;padding:3px 5px;color:#222}
 button{background:linear-gradient(#fff,#e9e9e9);cursor:pointer}button:hover{border-color:#3478f6}
-button.on{background:#3478f6;color:#fff;border-color:#2a62c9}
+button.on{background:#2b6be0;color:#fff;border-color:#2a62c9}
 .uvw input{width:36px;text-align:center}
 #stage{display:flex;min-height:0;min-width:0;overflow:hidden;background:#000}
 #stage canvas{flex:1 1 0;width:0;min-width:0;height:100%;display:block}
@@ -48,7 +48,7 @@ table{border-collapse:collapse;width:100%}
 .row2 input{width:100%}
 .chk{display:inline-flex;gap:5px;align-items:center;margin:2px 10px 2px 0}
 #st{grid-column:1/3;background:#e6e6e6;border-top:1px solid #a9a9a9;padding:3px 10px;font-family:Consolas,monospace;font-size:12px;color:#333;white-space:pre;overflow:hidden}
-.help{color:#777;font-size:11.5px;margin-top:4px}
+.help{color:#a6a6a6;font-size:11.5px;margin-top:4px}
 .study{background:#fffbe8;border:1px solid #e6d9a6;border-radius:6px;padding:7px 9px;margin-top:6px;line-height:1.6}
 .study b{color:#7a5200}
 #stage canvas{touch-action:none}
@@ -81,10 +81,10 @@ html,body{overscroll-behavior:none}
 body.mobile{grid-template-rows:44vh auto minmax(0,1fr) auto;grid-template-rows:44dvh auto minmax(0,1fr) auto}
 body.mobile #ov{display:flex;flex-direction:column;gap:6px;position:absolute;right:8px;top:8px}
 body.mobile #ov button{width:46px;height:42px;padding:0;font-size:13px;background:rgba(255,255,255,.88);border-color:#888}
-body.mobile #ov button.on{background:#3478f6;color:#fff}
+body.mobile #ov button.on{background:#2b6be0;color:#fff}
 body.mobile #mtabs{display:flex;background:#e4e4e4;border-top:1px solid #aaa;border-bottom:1px solid #aaa}
 body.mobile #mtabs button{flex:1;border:0;border-radius:0;background:none;padding:11px 0;font-size:14px}
-body.mobile #mtabs button.on{background:#3478f6;color:#fff;font-weight:600}
+body.mobile #mtabs button.on{background:#2b6be0;color:#fff;font-weight:600}
 body.mobile #insp .sec{display:none!important}
 body.mobile #insp[data-tab=main] .sec[data-tab=main],body.mobile #insp[data-tab=meas] .sec[data-tab=meas],body.mobile #insp[data-tab=tab] .sec[data-tab=tab],body.mobile #insp[data-tab=study] .sec[data-tab=study],body.mobile #insp[data-tab=set] .sec[data-tab=set]{display:block!important}
 body.mobile #tb{display:none}
@@ -566,7 +566,7 @@ function drawMeas(ctx){const{cx,cy,s}=S.geo,all=[...lines,...(mline?[mline]:[])]
   ctx.fillStyle="#e5484d";ctx.beginPath();ctx.arc(bx,by,12,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx-5,by-5);ctx.lineTo(bx+5,by+5);ctx.moveTo(bx+5,by-5);ctx.lineTo(bx-5,by+5);ctx.stroke()}
  $("measSec").style.display=all.length||S.meas?"":"none";
  $("meas").innerHTML=all.length?`<tr style="color:#9a9a9a"><td>#</td><td>길이 nm⁻¹</td><td>d (Å)</td><td>mrad</td><td>틸트°</td><td>mm</td><td>px</td><td>방향°</td><td>스폿 차</td><td></td></tr>`+all.map((l,i)=>{const m=mInfo(l);
-  return`<tr data-row="${i}"${i===sel?' style="background:#5a4a00"':""}><td>${i+1}</td><td><b>${m.g10.toFixed(3)}</b></td><td>${m.d.toFixed(3)}</td><td>${m.mrad.toFixed(2)}</td><td>${(m.mrad*0.0572958).toFixed(3)}</td><td>${(m.dl*S.cl).toFixed(3)}</td><td>${toPX(m.dl).toFixed(1)}</td><td>${m.ang.toFixed(1)}</td><td>${m.dh?idx(m.dh)+" ("+m.dth.toFixed(3)+")":"—"}</td><td>${i<lines.length?`<button data-del="${i}" style="padding:2px 10px">×</button>`:""}</td></tr>`}).join(""):`<tr><td style="color:#777">패턴 위에서 끌어서 선을 그으세요.</td></tr>`}
+  return`<tr data-row="${i}"${i===sel?' style="background:#5a4a00"':""}><td>${i+1}</td><td><b>${m.g10.toFixed(3)}</b></td><td>${m.d.toFixed(3)}</td><td>${m.mrad.toFixed(2)}</td><td>${(m.mrad*0.0572958).toFixed(3)}</td><td>${(m.dl*S.cl).toFixed(3)}</td><td>${toPX(m.dl).toFixed(1)}</td><td>${m.ang.toFixed(1)}</td><td>${m.dh?idx(m.dh)+" ("+m.dth.toFixed(3)+")":"—"}</td><td>${i<lines.length?`<button data-del="${i}" style="padding:2px 10px">×</button>`:""}</td></tr>`}).join(""):`<tr><td style="color:#a6a6a6">패턴 위에서 끌어서 선을 그으세요.</td></tr>`}
 $("gPol").onchange=e=>{S.gPol=e.target.value;draw()};
 ["ox","oy","ou"].forEach(i=>$(i).addEventListener("input",draw));
 $("oApply").onclick=()=>{const o=offTarget(Rcur());if(!o)return;S.gPrev=[S.ax,S.ay];S.ax=o.t.ax;S.ay=o.t.ay;$("ox").value=$("oy").value=0;sync()};
